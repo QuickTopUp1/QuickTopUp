@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Select Plan - QuickTopup</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { background-color: #f0fdf4; padding: 16px; color: #111827; display: flex; justify-content: center; }
+    .container { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 14px; }
+
+    /* Header */
+    .header { background: linear-gradient(135deg, #064e3b 0%, #047857 60%, #10b981 100%); color: white; padding: 16px 18px; border-radius: 18px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 10px 25px -5px rgba(6, 78, 59, 0.35); }
+    .header-left { display: flex; align-items: center; gap: 12px; }
+    .logo-circle { width: 42px; height: 42px; background: #ecfdf5; color: #059669; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    .header-title h1 { font-size: 16.5px; font-weight: 800; }
+    .header-title p { font-size: 11.5px; color: #a7f3d0; margin-top: 2px; }
+    .back-btn { background: rgba(255, 255, 255, 0.18); color: white; border: 1px solid rgba(255, 255, 255, 0.25); padding: 7px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+
+    /* Selected Number Strip */
+    .top-bar { background: #ffffff; padding: 14px 16px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #bbf7d0; box-shadow: 0 2px 10px rgba(6, 78, 59, 0.05); }
+    .num-info span { font-size: 10.5px; font-weight: 700; color: #059669; text-transform: uppercase; letter-spacing: 0.5px; }
+    .num-info h2 { font-size: 16px; font-weight: 800; color: #111827; margin-top: 2px; }
+    .change-link { color: #047857; background: #d1fae5; border: 1px solid #a7f3d0; padding: 7px 13px; border-radius: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+
+    /* Plan Card */
+    .plan-item { background: #ffffff; border-radius: 18px; padding: 18px; border: 1px solid #bbf7d0; box-shadow: 0 6px 18px -4px rgba(6, 78, 59, 0.07); }
+    .plan-badge { display: inline-block; background: #18181b; color: #fbbf24; font-size: 10.5px; font-weight: 800; padding: 4px 10px; border-radius: 6px; margin-bottom: 10px; letter-spacing: 0.4px; }
+    .plan-row-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ecfdf5; padding-bottom: 12px; margin-bottom: 12px; }
+    .price { font-size: 25px; font-weight: 800; color: #064e3b; }
+    .price small { font-size: 13px; color: #9ca3af; text-decoration: line-through; margin-left: 5px; font-weight: 600; }
+    .meta { display: flex; gap: 14px; font-size: 13px; color: #1f2937; text-align: right; }
+    .meta div span { display: block; font-size: 10.5px; color: #6b7280; font-weight: 600; }
+    .plan-desc { font-size: 12.5px; color: #4b5563; line-height: 1.5; margin-bottom: 14px; }
+    .select-btn { width: 100%; background: linear-gradient(90deg, #047857 0%, #10b981 100%); color: #ffffff; border: none; padding: 13px; border-radius: 12px; font-size: 14.5px; font-weight: 700; cursor: pointer; box-shadow: 0 6px 15px -3px rgba(5, 150, 105, 0.4); }
+    /* Centered Modal Styles */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 999; }
+    .modal-card { background: #ffffff; width: 100%; max-width: 360px; border-radius: 20px; box-shadow: 0 20px 35px -5px rgba(0, 0, 0, 0.25); overflow: hidden; text-align: center; animation: popIn 0.2s ease-out; }
+    .modal-body { padding: 24px 20px; }
+
+    /* UPI QR Screen & 1-Second Loader */
+    .qr-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .qr-badge-title { font-size: 12px; font-weight: 800; color: #0284c7; letter-spacing: 0.6px; text-transform: uppercase; }
+    .qr-timer { background: #fef2f2; color: #ef4444; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 20px; }
+    .qr-amount { font-size: 32px; font-weight: 800; color: #0f172a; line-height: 1.1; }
+    .qr-subtext { font-size: 12.5px; color: #64748b; margin-top: 6px; margin-bottom: 18px; }
+    .qr-box { width: 215px; height: 215px; margin: 0 auto 14px; border: 2px dashed #bae6fd; border-radius: 16px; background: #f8fafc; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px; position: relative; }
+    .qr-box img { width: 182px; height: 182px; object-fit: contain; border-radius: 10px; animation: fadeInQr 0.25s ease-in; }
+
+    .qr-loader-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+    .qr-mini-spinner { width: 38px; height: 38px; border: 3.5px solid #e0f2fe; border-top-color: #0284c7; border-radius: 50%; animation: spin 0.75s linear infinite; }
+    .qr-loader-text { font-size: 11.5px; font-weight: 700; color: #0284c7; }
+
+    .scan-hint { font-size: 12px; color: #64748b; margin-bottom: 12px; }
+    .upi-apps { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-bottom: 20px; }
+    .upi-chip { background: #f1f5f9; border: 1px solid #e2e8f0; color: #334155; font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 6px; }
+    .btn-green { width: 100%; background: #109346; color: #ffffff; border: none; padding: 13px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 10px; }
+    .btn-grey { width: 100%; background: #f1f5f9; color: #334155; border: none; padding: 13px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
+
+    /* Premium Verifying Banner */
+    .verify-card { background: linear-gradient(145deg, #064e3b 0%, #0f172a 100%); color: #ffffff; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .verify-top-shimmer { height: 5px; background: linear-gradient(90deg, #10b981, #fbbf24, #10b981); background-size: 200% 100%; animation: shimmerBar 1.5s linear infinite; }
+    .verify-pill { display: inline-block; background: rgba(251, 191, 36, 0.15); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.35); font-size: 10px; font-weight: 800; letter-spacing: 0.8px; padding: 4px 12px; border-radius: 20px; margin-bottom: 18px; text-transform: uppercase; }
+    .spinner-ring { width: 58px; height: 58px; border: 4px solid rgba(255, 255, 255, 0.15); border-top-color: #10b981; border-right-color: #fbbf24; border-radius: 50%; margin: 0 auto 16px; animation: spin 0.9s linear infinite; }
+    .verify-title { font-size: 20px; font-weight: 800; color: #ffffff; margin-bottom: 6px; }
+    .verify-desc { font-size: 12.5px; color: #cbd5e1; line-height: 1.5; margin-bottom: 20px; }
+    .progress-track { width: 100%; height: 6px; background: rgba(255, 255, 255, 0.12); border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #10b981, #fbbf24); border-radius: 10px; }
+    .verify-note { font-size: 11px; color: #94a3b8; }
+
+    /* Payment Failed Screen */
+    .red-top-bar { height: 6px; background: #dc2626; width: 100%; }
+    .fail-icon-circle { width: 54px; height: 54px; background: #fef2f2; color: #dc2626; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; }
+    .fail-pill { display: inline-block; background: #fef2f2; color: #dc2626; font-size: 10.5px; font-weight: 800; letter-spacing: 0.6px; padding: 4px 10px; border-radius: 20px; margin-bottom: 8px; text-transform: uppercase; }
+    .fail-title { font-size: 20px; font-weight: 800; color: #0f172a; }
+    .fail-desc { font-size: 12.5px; color: #64748b; margin-top: 4px; margin-bottom: 18px; }
+    .txn-box { background: #f8fafc; border: 1px solid #f1f5f9; border-radius: 12px; padding: 14px 16px; margin-bottom: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
+    .txn-row { display: flex; justify-content: space-between; align-items: center; }
+    .txn-label { color: #94a3b8; font-weight: 500; }
+    .txn-val { color: #1e293b; font-weight: 700; }
+    .txn-val-bold { color: #0f172a; font-weight: 800; }
+    .btn-blue { width: 100%; background: #0284c7; color: #ffffff; border: none; padding: 13px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 10px; }
+
+    @keyframes popIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    @keyframes fadeInQr { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes shimmerBar { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    @keyframes fillProgress { from { width: 0%; } to { width: 100%; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="header-left">
+        <div class="logo-circle">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <div class="header-title">
+          <h1>QuickTopup Plans</h1>
+          <p>Exclusive Prepaid Offers</p>
+        </div>
+      </div>
+      <button type="button" class="back-btn" onclick="window.location.href='index.html'">Back</button>
+    </div>
+
+    <div class="top-bar">
+      <div class="num-info">
+        <span id="userOp">Jio Prepaid</span>
+        <h2 id="userNum">+91 98765 43210</h2>
+      </div>
+      <button type="button" class="change-link" onclick="window.location.href='index.html'">Change</button>
+    </div>
+
+    <div class="plan-item">
+      <span class="plan-badge">BESTSELLER</span>
+      <div class="plan-row-top">
+        <div class="price">₹299 <small>₹899</small></div>
+        <div class="meta">
+          <div><span>Validity</span><strong>84 Days</strong></div>
+          <div><span>Data</span><strong>2 GB/Day</strong></div>
+        </div>
+      </div>
+      <div class="plan-desc">Unlimited Voice Calls + 100 SMS/Day + Unlimited True 5G Data.</div>
+      <button type="button" class="select-btn" onclick="openCheckout(299)">Select ₹299 Plan</button>
+    </div>
+
+    <div class="plan-item">
+      <span class="plan-badge">VALUE PACK</span>
+      <div class="plan-row-top">
+        <div class="price">₹449 <small>₹2495</small></div>
+        <div class="meta">
+          <div><span>Validity</span><strong>365 Days</strong></div>
+          <div><span>Data</span><strong>2.5 GB/Day</strong></div>
+        </div>
+      </div>
+      <div class="plan-desc">Unlimited Voice Calls + 100 SMS/Day + Unlimited True 5G Data.</div>
+      <button type="button" class="select-btn" onclick="openCheckout(449)">Select ₹449 Plan</button>
+    </div>
+
+    <div class="plan-item">
+      <span class="plan-badge">MAX DATA</span>
+      <div class="plan-row-top">
+        <div class="price">₹499 <small>₹3999</small></div>
+        <div class="meta">
+          <div><span>Validity</span><strong>365 Days</strong></div>
+          <div><span>Data</span><strong>3 GB/Day</strong></div>
+        </div>
+      </div>
+      <div class="plan-desc">Unlimited Voice Calls + 100 SMS/Day + Unlimited True 5G Data.</div>
+      <button type="button" class="select-btn" onclick="openCheckout(499)">Select ₹499 Plan</button>
+    </div>
+  </div>
+
+  <!-- Payment Overlay & Modals -->
+  <div class="modal-overlay" id="paymentOverlay">
+    <!-- Modal 1: UPI QR -->
+    <div class="modal-card" id="qrModalCard">
+      <div class="modal-body">
+        <div class="qr-header">
+          <span class="qr-badge-title">UPI QR PAYMENT</span>
+          <span class="qr-timer" id="sheetTimer">02:00</span>
+        </div>
+        <div class="qr-amount" id="qrAmountDisplay">₹299</div>
+        <div class="qr-subtext" id="qrSubDisplay">9876543210 • Jio Prepaid</div>
+
+        <div class="qr-box">
+          <div class="qr-loader-wrap" id="qrLoaderBox">
+            <div class="qr-mini-spinner"></div>
+            <span class="qr-loader-text">Generating QR...</span>
+          </div>
+          <img id="qrImage" src="myqr.jpg" alt="Scan UPI QR" style="display: none;">
+        </div>
+
+        <p class="scan-hint">Scan with any UPI app to complete payment</p>
+        <div class="upi-apps">
+          <span class="upi-chip">Google Pay</span>
+          <span class="upi-chip">PhonePe</span>
+          <span class="upi-chip">Paytm</span>
+          <span class="upi-chip">BHIM</span>
+        </div>
+        <button type="button" class="btn-green" onclick="completePayment()">I Have Completed Payment</button>
+        <button type="button" class="btn-grey" onclick="cancelPayment('user')">Cancel Payment</button>
+      </div>
+    </div>
+
+    <!-- Modal 2: Premium Verifying Payment Banner -->
+    <div class="modal-card verify-card" id="verifyingModalCard" style="display: none;">
+      <div class="verify-top-shimmer"></div>
+      <div class="modal-body">
+        <span class="verify-pill">SECURE GATEWAY CHECK</span>
+        <div class="spinner-ring"></div>
+        <h2 class="verify-title">Verifying Payment...</h2>
+        <p class="verify-desc" id="verifySubText">Confirming ₹299 transaction with your UPI bank server</p>
+        <div class="progress-track">
+          <div class="progress-fill" id="verifyProgressBar"></div>
+        </div>
+        <p class="verify-note">Please do not close or refresh this page</p>
+      </div>
+    </div>
+
+    <!-- Modal 3: Payment Failed / Cancelled -->
+    <div class="modal-card" id="cancelledModalCard" style="display: none;">
+      <div class="red-top-bar"></div>
+      <div class="modal-body">
+        <div class="fail-icon-circle">
+          <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </div>
+        <span class="fail-pill">PAYMENT FAILED</span>
+        <h2 class="fail-title">Recharge Cancelled</h2>
+        <p class="fail-desc" id="failReasonText">Transaction was cancelled by the user.</p>
+        <div class="txn-box">
+          <div class="txn-row"><span class="txn-label">Amount:</span><span class="txn-val-bold" id="failAmountDisplay">₹299</span></div>
+          <div class="txn-row"><span class="txn-label">Number:</span><span class="txn-val" id="failNumDisplay">9876543210</span></div>
+          <div class="txn-row"><span class="txn-label">Ref ID:</span><span class="txn-val" id="failRefDisplay">TXN235682</span></div>
+        </div>
+        <button type="button" class="btn-blue" onclick="retryPayment()">Try Again</button>
+        <button type="button" class="btn-grey" onclick="closeAllModals()">Back to Home</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    var num = localStorage.getItem('recharge_num') || '9876543210';
+    var op = localStorage.getItem('recharge_op') || 'Jio';
+    var formatted = num.slice(0, 5) + ' ' + num.slice(5);
+    document.getElementById('userNum').textContent = '+91 ' + formatted;
+    document.getElementById('userOp').textContent = op + ' Prepaid';
+
+    var timerInterval, verifyTimeout, qrLoadTimeout, currentAmount = 299;
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      var sec = 120;
+      var timerEl = document.getElementById('sheetTimer');
+      timerEl.textContent = '02:00';
+      timerInterval = setInterval(function() {
+        if (sec > 0) {
+          sec--;
+          timerEl.textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+        } else {
+          clearInterval(timerInterval);
+          cancelPayment('timeout');
+        }
+      }, 1000);
+    }
+
+    function openCheckout(amt) {
+      currentAmount = amt;
+      clearTimeout(verifyTimeout);
+      clearTimeout(qrLoadTimeout);
+
+      document.getElementById('qrAmountDisplay').textContent = '₹' + amt;
+      document.getElementById('qrSubDisplay').textContent = num + ' • ' + op + ' Prepaid';
+
+      var loaderBox = document.getElementById('qrLoaderBox');
+      var qrImg = document.getElementById('qrImage');
+      loaderBox.style.display = 'flex';
+      qrImg.style.display = 'none';
+      qrImg.src = 'myqr.jpg';
+
+      document.getElementById('qrModalCard').style.display = 'block';
+      document.getElementById('verifyingModalCard').style.display = 'none';
+      document.getElementById('cancelledModalCard').style.display = 'none';
+      document.getElementById('paymentOverlay').style.display = 'flex';
+      startTimer();
+
+      qrLoadTimeout = setTimeout(function() {
+        loaderBox.style.display = 'none';
+        qrImg.style.display = 'block';
+      }, 1000);
+    }
+
+    function completePayment() {
+      clearInterval(timerInterval);
+      clearTimeout(verifyTimeout);
+      clearTimeout(qrLoadTimeout);
+      document.getElementById('verifySubText').textContent = 'Confirming ₹' + currentAmount + ' transaction with your UPI bank server';
+      var bar = document.getElementById('verifyProgressBar');
+      bar.style.animation = 'none';
+      bar.offsetHeight;
+      bar.style.animation = 'fillProgress 3.5s linear forwards';
+
+      document.getElementById('qrModalCard').style.display = 'none';
+      document.getElementById('cancelledModalCard').style.display = 'none';
+      document.getElementById('verifyingModalCard').style.display = 'block';
+
+      verifyTimeout = setTimeout(function() { cancelPayment('verify_failed'); }, 3500);
+    }
+
+    function cancelPayment(reason) {
+      clearInterval(timerInterval);
+      clearTimeout(verifyTimeout);
+      clearTimeout(qrLoadTimeout);
+      document.getElementById('failAmountDisplay').textContent = '₹' + currentAmount;
+      document.getElementById('failNumDisplay').textContent = num;
+      document.getElementById('failRefDisplay').textContent = 'TXN' + Math.floor(100000 + Math.random() * 900000);
+
+      if (reason === 'verify_failed') {
+        document.getElementById('failReasonText').textContent = 'Payment could not be verified or was declined.';
+      } else if (reason === 'timeout') {
+        document.getElementById('failReasonText').textContent = 'Session timed out. Transaction cancelled.';
+      } else {
+        document.getElementById('failReasonText').textContent = 'Transaction was cancelled by the user.';
+      }
+
+      document.getElementById('qrModalCard').style.display = 'none';
+      document.getElementById('verifyingModalCard').style.display = 'none';
+      document.getElementById('cancelledModalCard').style.display = 'block';
+    }
+
+    function retryPayment() { openCheckout(currentAmount); }
+    function closeAllModals() {
+      clearInterval(timerInterval);
+      clearTimeout(verifyTimeout);
+      clearTimeout(qrLoadTimeout);
+      document.getElementById('paymentOverlay').style.display = 'none';
+    }
+  </script>
+</body>
+</html>

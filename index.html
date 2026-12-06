@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuickTopup - Instant Recharge</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { background-color: #f0fdf4; padding: 16px; color: #111827; display: flex; justify-content: center; }
+    .container { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 14px; }
+
+    /* Header */
+    .header { background: linear-gradient(135deg, #064e3b 0%, #047857 60%, #10b981 100%); color: white; padding: 16px 18px; border-radius: 18px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 10px 25px -5px rgba(6, 78, 59, 0.35); }
+    .header-left { display: flex; align-items: center; gap: 12px; }
+    .logo-circle { width: 44px; height: 44px; background: #ecfdf5; color: #059669; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    .header-title h1 { font-size: 17px; font-weight: 800; }
+    .header-title p { font-size: 11.5px; color: #a7f3d0; margin-top: 2px; }
+    .top-support-btn { background: rgba(255, 255, 255, 0.18); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.3); padding: 8px 13px; border-radius: 20px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; cursor: pointer; }
+
+    /* Telegram Support Bar */
+    .telegram-strip { background: #ffffff; padding: 12px 14px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; border: 1.5px solid #bae6fd; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.08); text-decoration: none; }
+    .tg-strip-left { display: flex; align-items: center; gap: 10px; }
+    .tg-badge-icon { width: 36px; height: 36px; background: linear-gradient(135deg, #0088cc 0%, #0284c7 100%); color: #ffffff; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .tg-strip-info h3 { font-size: 13.5px; font-weight: 800; color: #0f172a; }
+    .tg-strip-info p { font-size: 11px; color: #64748b; margin-top: 1px; }
+    .tg-join-btn { background: #e0f2fe; color: #0284c7; border: 1px solid #bae6fd; font-size: 11.5px; font-weight: 800; padding: 6px 12px; border-radius: 20px; display: inline-flex; align-items: center; gap: 4px; }
+
+    /* Trending Packs */
+    .trending-box { background: #1e2222; border-radius: 18px; padding: 16px 14px; text-align: center; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15); }
+    .trending-pill { display: inline-flex; align-items: center; gap: 6px; background: #047857; color: #ffffff; font-size: 10.5px; font-weight: 800; padding: 5px 12px; border-radius: 20px; letter-spacing: 0.5px; margin-bottom: 14px; }
+    .pack-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .pack-card { background: #ffffff; border-radius: 12px; overflow: hidden; text-align: left; }
+    .pack-price { background: #059669; color: #ffffff; font-size: 15px; font-weight: 800; text-align: center; padding: 8px 4px; }
+    .pack-details { padding: 10px 8px; font-size: 10.5px; color: #374151; font-weight: 600; display: flex; flex-direction: column; gap: 6px; }
+    .pack-row { display: flex; align-items: center; gap: 5px; }
+
+    /* Form Card */
+    .form-card { background: #ffffff; border-radius: 20px; padding: 18px; border: 1px solid #bbf7d0; box-shadow: 0 6px 20px rgba(6, 78, 59, 0.06); }
+    .form-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+    .form-head-left { display: flex; gap: 12px; align-items: center; }
+    .phone-icon-box { width: 42px; height: 42px; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #059669; }
+    .form-head-left h2 { font-size: 16px; font-weight: 800; color: #111827; line-height: 1.25; }
+    .form-head-left p { font-size: 11.5px; color: #6b7280; margin-top: 2px; }
+    .verified-badge { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; font-size: 10px; font-weight: 800; padding: 4px 9px; border-radius: 20px; display: inline-flex; align-items: center; gap: 4px; }
+
+    .label-text { font-size: 12.5px; font-weight: 700; color: #1f2937; margin-bottom: 10px; display: block; }
+    .op-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+    .op-card { border: 1.5px solid #e5e7eb; border-radius: 12px; padding: 10px 4px; text-align: center; cursor: pointer; position: relative; background: #ffffff; }
+    .op-card.active { border-color: #059669; background: #f0fdf4; }
+    .op-tick { position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; background: #059669; color: white; border-radius: 50%; display: none; align-items: center; justify-content: center; }
+    .op-card.active .op-tick { display: flex; }
+    .op-logo { width: 34px; height: 34px; border-radius: 8px; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: white; }
+    .op-name { font-size: 11.5px; font-weight: 700; color: #374151; }
+
+    .input-box { display: flex; align-items: center; border: 1.5px solid #a7f3d0; border-radius: 12px; padding: 10px 14px; background: #f8fafc; margin-bottom: 16px; }
+    .prefix { font-size: 15px; font-weight: 800; color: #059669; padding-right: 10px; border-right: 1px solid #d1d5db; margin-right: 10px; }
+    .input-box input { border: none; background: transparent; font-size: 16px; font-weight: 700; color: #111827; width: 100%; outline: none; letter-spacing: 0.5px; }
+
+    .submit-btn { width: 100%; background: linear-gradient(90deg, #047857 0%, #10b981 100%); color: white; border: none; padding: 14px; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 6px 16px rgba(5, 150, 105, 0.35); margin-bottom: 14px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .trust-row { display: flex; justify-content: space-between; font-size: 11px; color: #4b5563; font-weight: 600; padding-top: 4px; }
+    .trust-item { display: inline-flex; align-items: center; gap: 4px; }
+
+    /* Number Verification Premium Banner Overlay */
+    .verify-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 999; }
+    .verify-banner-card { width: 100%; max-width: 350px; background: linear-gradient(145deg, #064e3b 0%, #0f172a 100%); color: #ffffff; border-radius: 22px; border: 1px solid rgba(16, 185, 129, 0.4); box-shadow: 0 25px 40px -10px rgba(0, 0, 0, 0.45); overflow: hidden; text-align: center; animation: popIn 0.22s ease-out; }
+    .verify-shimmer { height: 5px; background: linear-gradient(90deg, #10b981, #fbbf24, #10b981); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+    .verify-content { padding: 26px 22px; }
+    .verify-badge-top { display: inline-block; background: rgba(251, 191, 36, 0.15); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.35); font-size: 10px; font-weight: 800; letter-spacing: 0.8px; padding: 4px 12px; border-radius: 20px; margin-bottom: 16px; }
+    .verify-loader { width: 54px; height: 54px; border: 4px solid rgba(255, 255, 255, 0.15); border-top-color: #10b981; border-right-color: #fbbf24; border-radius: 50%; margin: 0 auto 16px; animation: spin 0.85s linear infinite; }
+    .verify-heading { font-size: 19px; font-weight: 800; margin-bottom: 6px; }
+    .verify-sub { font-size: 12.5px; color: #cbd5e1; margin-bottom: 18px; line-height: 1.45; }
+    .verify-bar-bg { width: 100%; height: 6px; background: rgba(255, 255, 255, 0.12); border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
+    .verify-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #10b981, #fbbf24); border-radius: 10px; }
+    .verify-footer-txt { font-size: 11px; color: #94a3b8; }
+
+    @keyframes popIn { from { transform: scale(0.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    @keyframes loadBar { from { width: 0%; } to { width: 100%; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header -->
+    <div class="header">
+      <div class="header-left">
+        <div class="logo-circle">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <div class="header-title">
+          <h1>QuickTopup</h1>
+          <p>Instant • Reliable • 24/7</p>
+        </div>
+      </div>
+
+      <a href="https://t.me" target="_blank" class="top-support-btn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+          <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+        </svg>
+        <span>Support</span>
+      </a>
+    </div>
+
+    <!-- Telegram Support Strip -->
+    <a href="https://t.me" target="_blank" class="telegram-strip">
+      <div class="tg-strip-left">
+        <div class="tg-badge-icon">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+          </svg>
+        </div>
+        <div class="tg-strip-info">
+          <h3>Telegram Live Support</h3>
+          <p>24/7 Instant Help &amp; Query Resolution</p>
+        </div>
+      </div>
+      <span class="tg-join-btn">
+        <span>Support</span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </span>
+    </a>
+
+    <!-- Trending Packs -->
+    <div class="trending-box">
+      <div class="trending-pill">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span>TRENDING RECHARGE PACKS</span>
+      </div>
+      <div class="pack-grid">
+        <div class="pack-card">
+          <div class="pack-price">₹299/-</div>
+          <div class="pack-details">
+            <div class="pack-row"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><span>2GB/DAY</span></div>
+            <div class="pack-row"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>84 DAYS</span></div>
+            <div class="pack-row"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>Unlimited</span></div>
+          </div>
+        </div>
+        <div class="pack-card">
+          <div class="pack-price">₹399/-</div>
+          <div class="pack-details">
+            <div class="pack-row"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><span>2GB/DAY</span></div>
+            <div class="pack-row"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>6 MONTHS</span></div>
+            <div class="pack-row"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>Unlimited</span></div>
+          </div>
+        </div>
+        <div class="pack-card">
+          <div class="pack-price">₹499/-</div>
+          <div class="pack-details">
+            <div class="pack-row"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><span>2GB/DAY</span></div>
+            <div class="pack-row"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>12 MONTHS</span></div>
+            <div class="pack-row"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>Unlimited</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Main Recharge Form -->
+    <div class="form-card">
+      <div class="form-head">
+        <div class="form-head-left">
+          <div class="phone-icon-box">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          </div>
+          <div>
+            <h2>Prepaid Mobile Recharge</h2>
+            <p>Pick SIM operator &amp; enter number</p>
+          </div>
+        </div>
+        <span class="verified-badge">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>VERIFIED</span>
+        </span>
+      </div>
+
+      <span class="label-text">Select Operator</span>
+      <div class="op-grid">
+        <div class="op-card active" onclick="selectOp(this, 'Jio')">
+          <span class="op-tick"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><polyline points="20 6 9 17 4 12"/></svg></span>
+          <div class="op-logo" style="background: #1d4ed8;">Jio</div>
+          <div class="op-name">Jio</div>
+        </div>
+        <div class="op-card" onclick="selectOp(this, 'Airtel')">
+          <span class="op-tick"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><polyline points="20 6 9 17 4 12"/></svg></span>
+          <div class="op-logo" style="background: #dc2626;">airtel</div>
+          <div class="op-name">Airtel</div>
+        </div>
+        <div class="op-card" onclick="selectOp(this, 'Vi')">
+          <span class="op-tick"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><polyline points="20 6 9 17 4 12"/></svg></span>
+          <div class="op-logo" style="background: #d97706;">VI</div>
+          <div class="op-name">Vi</div>
+        </div>
+        <div class="op-card" onclick="selectOp(this, 'BSNL')">
+          <span class="op-tick"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><polyline points="20 6 9 17 4 12"/></svg></span>
+          <div class="op-logo" style="background: #059669;">BSNL</div>
+          <div class="op-name">BSNL</div>
+        </div>
+      </div>
+
+      <span class="label-text">Enter 10-Digit Number</span>
+      <div class="input-box" id="mobileInputBox">
+        <span class="prefix">+91</span>
+        <input type="tel" id="mobileInput" maxlength="10" placeholder="Enter mobile number">
+      </div>
+
+      <button type="button" class="submit-btn" onclick="goToPlans()">
+        <span>View Recharge Plans</span>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+
+      <div class="trust-row">
+        <span class="trust-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.3"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>256-Bit SSL</span></span>
+        <span class="trust-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.3"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>Instant Top-Up</span></span>
+        <span class="trust-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.3"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg><span>100% Safe</span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Premium Banner Popup (Supports both Error & Verifying) -->
+  <div class="verify-overlay" id="numVerifyOverlay">
+    <div class="verify-banner-card" id="bannerCardBox">
+      <div class="verify-shimmer" id="bannerTopBar"></div>
+      <div class="verify-content">
+        <span class="verify-badge-top" id="bannerBadge">OPERATOR &amp; CIRCLE CHECK</span>
+        
+        <!-- Spinner for Verifying -->
+        <div class="verify-loader" id="bannerLoader"></div>
+        
+        <!-- Warning Icon for Invalid Number -->
+        <div id="bannerErrorIcon" style="display: none; width: 54px; height: 54px; background: rgba(239, 68, 68, 0.15); border: 1.5px solid rgba(239, 68, 68, 0.45); color: #f87171; border-radius: 50%; align-items: center; justify-content: center; margin: 0 auto 16px;">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+
+        <h3 class="verify-heading" id="bannerHeading">Verifying Number...</h3>
+        <p class="verify-sub" id="numVerifySub">Fetching best exclusive offers...</p>
+        
+        <div class="verify-bar-bg" id="bannerBarWrap">
+          <div class="verify-bar-fill" id="numVerifyBar"></div>
+        </div>
+        <p class="verify-footer-txt" id="bannerFooter">Connecting securely to telecom server</p>
+
+        <!-- OK Button for Error State -->
+        <button type="button" id="bannerOkBtn" onclick="closeVerifyBanner()" style="display: none; width: 100%; margin-top: 16px; background: linear-gradient(90deg, #dc2626 0%, #ef4444 100%); color: #ffffff; border: none; padding: 12px; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer;">
+          Enter Valid Number
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var selectedOperator = 'Jio';
+
+    function selectOp(el, opName) {
+      document.querySelectorAll('.op-card').forEach(function(card) { card.classList.remove('active'); });
+      el.classList.add('active');
+      selectedOperator = opName;
+    }
+
+    function closeVerifyBanner() {
+      document.getElementById('numVerifyOverlay').style.display = 'none';
+      document.getElementById('mobileInput').focus();
+    }
+
+    function goToPlans() {
+      var num = document.getElementById('mobileInput').value.trim();
+      var overlay = document.getElementById('numVerifyOverlay');
+      var cardBox = document.getElementById('bannerCardBox');
+
+      // 1. Agar number 10 digit ka nahi hai -> Premium Error Banner dikhao
+      if (num.length !== 10 || isNaN(num)) {
+        cardBox.style.background = 'linear-gradient(145deg, #450a0a 0%, #0f172a 100%)';
+        cardBox.style.borderColor = 'rgba(239, 68, 68, 0.45)';
+        document.getElementById('bannerTopBar').style.background = 'linear-gradient(90deg, #dc2626, #f87171, #dc2626)';
+        document.getElementById('bannerBadge').textContent = 'INVALID MOBILE NUMBER';
+        document.getElementById('bannerBadge').style.color = '#fca5a5';
+        document.getElementById('bannerBadge').style.background = 'rgba(239, 68, 68, 0.18)';
+        document.getElementById('bannerBadge').style.borderColor = 'rgba(239, 68, 68, 0.4)';
+
+        document.getElementById('bannerLoader').style.display = 'none';
+        document.getElementById('bannerErrorIcon').style.display = 'flex';
+        document.getElementById('bannerBarWrap').style.display = 'none';
+        document.getElementById('bannerFooter').style.display = 'none';
+        document.getElementById('bannerOkBtn').style.display = 'block';
+
+        document.getElementById('bannerHeading').textContent = 'Invalid Number Entered';
+        document.getElementById('numVerifySub').textContent = 'Enter 10 Digit Phone Number.';
+
+        overlay.style.display = 'flex';
+        return;
+      }
+
+      // 2. Agar number sahi hai -> Premium Verifying Banner (1.5s) dikhao
+      localStorage.setItem('recharge_num', num);
+      localStorage.setItem('recharge_op', selectedOperator);
+
+      cardBox.style.background = 'linear-gradient(145deg, #064e3b 0%, #0f172a 100%)';
+      cardBox.style.borderColor = 'rgba(16, 185, 129, 0.4)';
+      document.getElementById('bannerTopBar').style.background = 'linear-gradient(90deg, #10b981, #fbbf24, #10b981)';
+      document.getElementById('bannerBadge').textContent = 'OPERATOR & CIRCLE CHECK';
+      document.getElementById('bannerBadge').style.color = '#fbbf24';
+      document.getElementById('bannerBadge').style.background = 'rgba(251, 191, 36, 0.15)';
+      document.getElementById('bannerBadge').style.borderColor = 'rgba(251, 191, 36, 0.35)';
+
+      document.getElementById('bannerLoader').style.display = 'block';
+      document.getElementById('bannerErrorIcon').style.display = 'none';
+      document.getElementById('bannerBarWrap').style.display = 'block';
+      document.getElementById('bannerFooter').style.display = 'block';
+      document.getElementById('bannerOkBtn').style.display = 'none';
+
+      document.getElementById('bannerHeading').textContent = 'Verifying Number...';
+      document.getElementById('numVerifySub').textContent = 'Fetching exclusive offers for +91 ' + num + ' (' + selectedOperator + ')';
+
+      var bar = document.getElementById('numVerifyBar');
+      bar.style.animation = 'none';
+      bar.offsetHeight;
+      bar.style.animation = 'loadBar 1.0s linear forwards';
+
+      overlay.style.display = 'flex';
+
+      setTimeout(function() {
+        window.location.href = 'plans.html';
+      }, 500);
+    }
+  </script>
+</body>
+</html>
