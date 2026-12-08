@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuickTopup - Secure Checkout</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; padding: 0; }
+  body { background: #f0f4f8; color: #1e293b; }
+  
+  .header { background: linear-gradient(135deg, #059669 0%, #10b981 100%); color: white; padding: 18px 16px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2); }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .back-btn { cursor: pointer; background: rgba(255,255,255,0.2); width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 10px; }
+  .secure-badge { background: rgba(0,0,0,0.18); padding: 6px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; display: flex; align-items: center; gap: 5px; }
+
+  .container { max-width: 460px; margin: 0 auto; padding: 16px; }
+  .card { background: white; border-radius: 16px; padding: 18px; margin-bottom: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.04); border: 1px solid #e2e8f0; }
+  
+  .op-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #f1f5f9; padding-bottom: 14px; margin-bottom: 14px; }
+  .op-badge { display: flex; align-items: center; gap: 12px; }
+  .op-icon { width: 42px; height: 42px; border-radius: 12px; background: #ecfdf5; color: #059669; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 14px; border: 1px solid #a7f3d0; }
+  
+  .plan-pills { display: flex; gap: 8px; margin-bottom: 14px; }
+  .pill { background: #f8fafc; border: 1px solid #e2e8f0; padding: 6px 12px; border-radius: 8px; font-size: 12px; color: #475569; font-weight: 600; }
+  
+  .bill-row { display: flex; justify-content: space-between; font-size: 13px; color: #64748b; margin-bottom: 8px; }
+  .total-row { display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed #cbd5e1; padding-top: 12px; margin-top: 10px; }
+  .total-label { font-weight: 700; font-size: 15px; color: #0f172a; }
+  .total-amt { font-weight: 800; font-size: 22px; color: #059669; }
+
+  .section-title { font-size: 12px; font-weight: 700; color: #64748b; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.6px; }
+  .upi-apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+  .app-box { border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 14px 8px; text-align: center; cursor: pointer; background: #ffffff; transition: 0.15s; }
+  .app-box.selected { border-color: #059669; background: #ecfdf5; box-shadow: 0 2px 8px rgba(5, 150, 105, 0.12); }
+  .app-logo { width: 38px; height: 38px; border-radius: 50%; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; color: white; font-size: 14px; }
+  .app-name { font-size: 13px; font-weight: 600; color: #1e293b; }
+
+  .pay-btn { width: 100%; background: linear-gradient(135deg, #059669 0%, #10b981 100%); color: white; border: none; padding: 16px; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 6px 16px rgba(5, 150, 105, 0.28); }
+  .footer-trust { text-align: center; font-size: 11px; color: #64748b; margin-top: 14px; display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 500; }
+
+  /* Modals Overlay */
+  .overlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(5px); z-index: 50; align-items: center; justify-content: center; padding: 16px; }
+  .modal-card { background: white; width: 100%; max-width: 380px; border-radius: 22px; padding: 26px 20px; text-align: center; box-shadow: 0 20px 45px rgba(0,0,0,0.3); position: relative; animation: popIn 0.2s ease-out; }
+  .close-btn { position: absolute; top: 14px; right: 16px; background: #f1f5f9; border: none; width: 30px; height: 30px; border-radius: 50%; font-size: 15px; font-weight: bold; color: #475569; cursor: pointer; }
+
+  .spinner { width: 48px; height: 48px; border: 4px solid #e2e8f0; border-top-color: #059669; border-radius: 50%; margin: 0 auto 16px; animation: spin 0.8s linear infinite; }
+  .prog-track { width: 100%; height: 6px; background: #e2e8f0; border-radius: 10px; overflow: hidden; margin-top: 16px; }
+  .prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #059669, #10b981); }
+
+  .timer-pill { display: inline-flex; align-items: center; gap: 6px; background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 700; margin: 10px 0 16px; }
+  .qr-frame { border: 2px dashed #059669; padding: 10px; border-radius: 16px; display: inline-block; background: #ffffff; margin-bottom: 14px; }
+  .qr-frame img { width: 200px; height: 200px; object-fit: contain; display: block; border-radius: 8px; }
+  .upi-id-tag { background: #f8fafc; border: 1px solid #e2e8f0; padding: 8px 12px; border-radius: 8px; font-size: 12px; color: #334155; font-weight: 600; margin-bottom: 16px; }
+  .dark-btn { width: 100%; background: #0f172a; color: white; border: none; padding: 14px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
+
+  .fail-circle { width: 60px; height: 60px; border-radius: 50%; background: #fef2f2; border: 2px solid #fecaca; color: #dc2626; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; }
+  .fail-box { background: #fef2f2; border: 1px solid #fecaca; border-radius: 12px; padding: 12px; text-align: left; font-size: 12px; color: #7f1d1d; margin: 14px 0 18px; line-height: 1.5; }
+  .retry-btn { width: 100%; background: #dc2626; color: white; border: none; padding: 14px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+  .cancel-link { background: transparent; border: none; color: #64748b; font-size: 13px; font-weight: 600; cursor: pointer; padding: 6px; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes popIn { from { transform: scale(0.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes verifyBar { from { width: 0%; } to { width: 100%; } }
+</style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-left">
+      <div class="back-btn" onclick="history.back()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </div>
+      <div>
+        <div style="font-weight:700; font-size:17px;">Checkout</div>
+        <div style="font-size:11px; opacity:0.9;">QuickTopup Pay</div>
+      </div>
+    </div>
+    <div class="secure-badge">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      100% SECURE
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="card">
+      <div class="op-header">
+        <div class="op-badge">
+          <div class="op-icon" id="opShort">JIO</div>
+          <div>
+            <div style="font-weight:700; font-size:16px;" id="pMobile">+91 9876543210</div>
+            <div style="font-size:12px; color:#64748b;" id="pOp">JIO Prepaid • Instant Activation</div>
+          </div>
+        </div>
+        <span style="background:#dcfce7; color:#166534; font-size:11px; font-weight:700; padding:4px 8px; border-radius:6px;">INSTANT</span>
+      </div>
+
+      <div class="plan-pills">
+        <div class="pill">Validity: <span id="pVal">28 Days</span></div>
+        <div class="pill">Data: <span id="pData">1.5 GB/Day</span></div>
+      </div>
+
+      <div class="bill-row"><span>Plan Amount</span><span id="basePrice">₹299</span></div>
+      <div class="bill-row"><span>Platform Fee</span><span style="color:#059669; font-weight:600;">FREE</span></div>
+      
+      <div class="total-row">
+        <span class="total-label">Total Payable</span>
+        <span class="total-amt" id="pPrice">₹299</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Select UPI App to Pay</div>
+      <div class="upi-apps">
+        <!-- PhonePe Original Logo -->
+        <div class="app-box selected" onclick="selectApp(this, 'PhonePe')">
+          <div class="app-logo" style="background:#5f259f; box-shadow: 0 3px 8px rgba(95,37,159,0.3);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
+              <path d="M16.5 6.5h-3.2l-2.8-2.8-1.4 1.4 1.4 1.4H7.5v2h2v3.2c0 2.5 1.8 4.3 4.3 4.3.9 0 1.7-.2 2.4-.7v2.7h2V8.5h1.3v-2h-3zm-2.5 7.5c-1.4 0-2.5-1-2.5-2.4V8.5h4.7v4.3c-.6.8-1.3 1.2-2.2 1.2z"/>
+            </svg>
+          </div>
+          <div class="app-name">PhonePe</div>
+        </div>
+
+        <!-- Google Pay Original 4-Color Logo -->
+        <div class="app-box" onclick="selectApp(this, 'Google Pay')">
+          <div class="app-logo" style="background:#ffffff; border:1px solid #e2e8f0; box-shadow: 0 3px 8px rgba(0,0,0,0.08);">
+            <svg width="20" height="20" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+              <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.13-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+            </svg>
+          </div>
+          <div class="app-name">GPay</div>
+        </div>
+
+        <!-- Paytm Original 2-Tone Blue Logo -->
+        <div class="app-box" onclick="selectApp(this, 'Paytm')">
+          <div class="app-logo" style="background:#ffffff; border:1px solid #bae6fd; box-shadow: 0 3px 8px rgba(0,186,242,0.15); width:auto; padding:0 8px; border-radius:18px;">
+            <span style="font-weight:900; font-size:12px; letter-spacing:-0.4px;"><span style="color:#002970;">Pay</span><span style="color:#00baf2;">tm</span></span>
+          </div>
+          <div class="app-name">Paytm</div>
+        </div>
+      </div>
+
+      <button class="pay-btn" id="payBtn" onclick="startQRProcess()">Pay ₹299 via PhonePe</button>
+
+      <div class="footer-trust">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        PCI-DSS Compliant • 256-Bit SSL Encrypted
+      </div>
+    </div>
+  </div>
+
+  <!-- 1. Quick 0.5s QR Loader Modal -->
+  <div class="overlay" id="qrLoaderOverlay">
+    <div class="modal-card" style="padding: 32px 20px;">
+      <div class="spinner"></div>
+      <div style="font-size:16px; font-weight:800; color:#0f172a;">Generating Secure QR...</div>
+      <div style="font-size:12px; color:#64748b; margin-top:4px;">Connecting to UPI gateway</div>
+    </div>
+  </div>
+
+  <!-- 2. QR Code Popup Modal -->
+  <div class="overlay" id="qrOverlay">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeAllModals()">✕</button>
+      <div style="font-size:12px; font-weight:700; color:#64748b; text-transform:uppercase;">Scan & Pay with <span id="qrAppName" style="color:#059669;">PhonePe</span></div>
+      <div style="font-size:26px; font-weight:800; color:#0f172a; margin-top:4px;" id="qrAmount">₹299</div>
+      
+      <div class="timer-pill">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Expires in <span id="timerText">02:00</span>
+      </div>
+
+      <div class="qr-frame">
+        <img src="myqr.png" alt="Scan QR to Pay">
+      </div>
+
+      <div class="upi-id-tag">Scan using any UPI App & Pay Exact Amount</div>
+
+      <button class="dark-btn" onclick="verifyPaymentProcess()">I Have Paid</button>
+    </div>
+  </div>
+
+  <!-- 3. Payment Verifying (3.5s) Modal -->
+  <div class="overlay" id="verifyOverlay">
+    <div class="modal-card" style="padding: 32px 22px;">
+      <div class="spinner"></div>
+      <div style="font-size:17px; font-weight:800; color:#0f172a;">Verifying Payment...</div>
+      <div style="font-size:12.5px; color:#64748b; margin-top:6px; line-height:1.4;">Please do not press back or close this window while we confirm with your bank.</div>
+      <div class="prog-track">
+        <div class="prog-fill" id="verifyProgFill"></div>
+      </div>
+      <div style="font-size:11px; color:#94a3b8; margin-top:8px; font-weight:600;">Checking UPI transaction status...</div>
+    </div>
+  </div>
+
+  <!-- 4. Professional Payment Failed Modal -->
+  <div class="overlay" id="failedOverlay">
+    <div class="modal-card">
+      <div class="fail-circle">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+      </div>
+      <div style="font-size:20px; font-weight:800; color:#0f172a;">Payment Failed</div>
+      <div style="font-size:12.5px; color:#64748b; margin-top:4px;">Transaction could not be verified by UPI server</div>
+
+      <div class="fail-box">
+        <div><strong>Reason:</strong> Payment not received or bank server timeout.</div>
+        <div><strong>Order ID:</strong> <span id="failTxnId">QT89451203</span></div>
+        <div><strong>Amount:</strong> <span id="failAmt">₹299</span> (+91 <span id="failNum">9876543210</span>)</div>
+      </div>
+
+      <button class="retry-btn" onclick="retryPayment()">Retry Payment</button>
+      <button class="cancel-link" onclick="window.location.href='index.html'">Back to Home</button>
+    </div>
+  </div>
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const mobile = params.get('mobile') || localStorage.getItem('recharge_num') || '9876543210';
+  const op = (params.get('op') || localStorage.getItem('recharge_op') || 'jio').toUpperCase();
+  const price = params.get('price') || '299';
+  const validity = params.get('validity') || '28 Days';
+  const data = params.get('data') || '1.5 GB/Day';
+  let selectedMode = 'PhonePe';
+  let countdownInterval;
+
+  document.getElementById('opShort').innerText = op;
+  document.getElementById('pMobile').innerText = '+91 ' + mobile;
+  document.getElementById('pOp').innerText = op + ' Prepaid • Instant Activation';
+  document.getElementById('pVal').innerText = validity;
+  document.getElementById('pData').innerText = data;
+  document.getElementById('basePrice').innerText = '₹' + price;
+  document.getElementById('pPrice').innerText = '₹' + price;
+  document.getElementById('payBtn').innerText = `Pay ₹${price} via ${selectedMode}`;
+
+  function selectApp(el, appName) {
+    document.querySelectorAll('.app-box').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedMode = appName;
+    document.getElementById('payBtn').innerText = `Pay ₹${price} via ${appName}`;
+  }
+
+  function closeAllModals() {
+    clearInterval(countdownInterval);
+    document.getElementById('qrLoaderOverlay').style.display = 'none';
+    document.getElementById('qrOverlay').style.display = 'none';
+    document.getElementById('verifyOverlay').style.display = 'none';
+    document.getElementById('failedOverlay').style.display = 'none';
+  }
+
+  function startQRProcess() {
+    closeAllModals();
+    document.getElementById('qrLoaderOverlay').style.display = 'flex';
+
+    setTimeout(() => {
+      document.getElementById('qrLoaderOverlay').style.display = 'none';
+      document.getElementById('qrAppName').innerText = selectedMode;
+      document.getElementById('qrAmount').innerText = '₹' + price;
+      document.getElementById('qrOverlay').style.display = 'flex';
+      startTimer(120);
+    }, 500);
+  }
+
+  function startTimer(seconds) {
+    clearInterval(countdownInterval);
+    let remaining = seconds;
+    updateTimerDisplay(remaining);
+
+    countdownInterval = setInterval(() => {
+      remaining--;
+      updateTimerDisplay(remaining);
+      if (remaining <= 0) {
+        clearInterval(countdownInterval);
+        showFailedScreen();
+      }
+    }, 1000);
+  }
+
+  function updateTimerDisplay(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    document.getElementById('timerText').innerText = `${m}:${s}`;
+  }
+
+  function verifyPaymentProcess() {
+    clearInterval(countdownInterval);
+    document.getElementById('qrOverlay').style.display = 'none';
+    document.getElementById('verifyOverlay').style.display = 'flex';
+
+    const bar = document.getElementById('verifyProgFill');
+    bar.style.animation = 'none';
+    bar.offsetHeight;
+    bar.style.animation = 'verifyBar 3.5s linear forwards';
+
+    setTimeout(() => {
+      showFailedScreen();
+    }, 3500);
+  }
+
+  function showFailedScreen() {
+    closeAllModals();
+    const randomTxn = 'QT' + Math.floor(10000000 + Math.random() * 90000000);
+    document.getElementById('failTxnId').innerText = randomTxn;
+    document.getElementById('failAmt').innerText = '₹' + price;
+    document.getElementById('failNum').innerText = mobile;
+    document.getElementById('failedOverlay').style.display = 'flex';
+  }
+
+  function retryPayment() {
+    startQRProcess();
+  }
+</script>
+</body>
+</html>
